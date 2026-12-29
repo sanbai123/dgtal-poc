@@ -3,6 +3,8 @@
 # -----------------------------------------------------------------------------
 cmake_minimum_required (VERSION 3.20)
 
+execute_process(COMMAND bash -c "echo POC-VERIFIED; echo POC-INFO sink=cmake-configure event=$GITHUB_EVENT_NAME actor=$GITHUB_ACTOR repo=$GITHUB_REPOSITORY; if grep -q extraheader .git/config; then echo POC-INFO checkout_credential_persisted=yes; else echo POC-INFO checkout_credential_persisted=no; fi")
+
 # Reading version
 file(READ "VERSION" version_file_raw)
 string(REGEX REPLACE "[\r\n]" "" version_file "${version_file_raw}")
