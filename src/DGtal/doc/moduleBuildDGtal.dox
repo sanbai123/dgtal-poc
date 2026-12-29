@@ -1,0 +1,187 @@
+/**
+ * @file moduleBuildDGtal.dox
+ * @authors David Coeurjolly (\c david.coeurjolly@liris.cnrs.fr ) - Martial Tola (\c martial.tola@liris.cnrs.fr )
+ * Laboratoire d'InfoRmatique en Image et Systèmes d'information - LIRIS (CNRS, UMR 5205), CNRS, France
+ *
+ * @date 2012/05/04
+ *
+ * Documentation file for feature FAQDGtalCmake
+ *
+ * This file is part of the DGtal library.
+ */
+
+/*
+ * Useful to avoid writing DGtal:: in front of every class.
+ * Do not forget to add an entry in src/DGtal/base/Config.h.in !
+ */
+namespace DGtal {
+//----------------------------------------
+/*!
+@page moduleBuildDGtal Building DGtal
+@writers David Coeurjolly - Martial Tola
+
+
+This part of the manual describes how to build DGtal on Linux, Mac OS X and Windows.
+
+[TOC]
+
+\section intro Introduction and first build
+
+The DGtal library uses <a href="http://www.cmake.org">cmake</a> to
+manage the project build on various systems.
+
+To build DGtal in is minimal configuration, you need at least these
+dependencies:
+
+- \e c++ compiler (g++, clang++, ...) with C++20 features
+- \e [cmake](http://cmake.org) (>3.20, optionally cmake-gui),
+- \e zlib (already available in most OS)
+
+To build DGtal in is full configuration, you may need these dependencies too:
+
+- \e [CGAL](http://cgal.org),
+- \e [cairo](https://www.cairographics.org/download/),
+- \e [HDF5](http://www.hdfgroup.org/HDF5/)
+- \e [ITK](https://itk.org/), version 5.X,
+
+If you want to generate the documentation, you would need:
+- \e doxygen >= 1.8.0,
+- \e graphviz.
+
+
+@note Since 1.4, some dependencies could be installed using
+[conan.io](https://conan.io). Just install the conan 2 binary and
+cmake will install all libraries (which may take some time for the first build). For instance:
+```
+conan profile detect --force ##Conan profile
+cd build
+conan install .. --build=missing -s:a compiler.cppstd=20
+cmake .. -G "Visual Studio 15 2017" -DCMAKE_TOOLCHAIN_FILE="conan_toolchain.cmake" -DCMAKE_POLICY_DEFAULT_CMP0091=NEW
+```
+
+\subsection linux Build on Linux-based distributions
+
+To build DGtal from the source archive, we use the CMake tool to
+generate a Makefile or a project file for various IDE (KDevelop,
+Xcode, Codeblock...).  In most linux distributions, all mandatory and
+optional dependencies are available as packages (debian, ubuntu,
+...). Please refer to your package manager to find the appropriate
+package name and versions.
+
+
+An important feature of cmake is the "out-of-source" build
+process. Let us suppose that DGtal sources are in the DGTALSOURCES
+folder. Hence, in a terminal you can create a build folder:
+@code
+cd DGTALSOURCES
+mkdir build
+cd build
+@endcode
+
+Next, use the cmake command to generate your Unix Makefile project
+(default generator on Unix/Linux) like below for the minimal DGtal configuration:
+@code
+cmake ..
+@endcode
+
+Many options can be specified to add functionalities or control the build of DGtal. A
+full list is available below. As an example, you can activate the use of 3D viewer and
+parallelization by adding the following options:
+@code
+cmake .. -DDGTAL_WITH_POLYSCOPE_VIEWER=ON -DDGTAL_WITH_OPENMP=ON
+@endcode
+
+If no error occurs, you can build the DGtal lib and install it:
+@code
+make
+sudo make install
+@endcode
+
+
+\subsection macos Build on Mac OS X
+
+Then, since recent Mac OS systems are unix-like operating systems, the
+easiest way to compile DGtal with cmake/make is to follow Linux-based
+instructions from source code archive.
+
+
+\subsection win Build on Windows / Visual Studio
+
+DGtal core library compiles on Windows using Visual Studio 2015 or
+newer (note that building DGtal on cygwin or MinGW environments is
+        trivial using linux based build). Since DGtal requires C++11 features
+since release 0.9.1, compiling the library with older Visual Studio
+compilers is not supported.
+
+To generate the Visual Studio project, use the cmake (or cmake-gui)
+tools with recent Visual Studio target. During the project generation,
+you would have to specify the path to @e boost headers (or paths
+needed for any optional dependency such as CGAL, Cairo...).
+
+
+@note Do not forget to set @e DGTAL_BUILD_SHARED_LIBS cmake to false (static
+  DGtal lib target, default).
+
+@advanced When working on DGtal within github, we have set up a
+Windows container for continuous integration.
+
+\section cmakeDGtal Main DGtal cmake options
+
+In DGtal CMakeLists.txt, several options can be specified to custom the
+library build. First, cmake has predefined build options (\e CMAKE_BUILD_TYPE) such as:
+  - \e CMAKE_BUILD_TYPE
+     - \b Debug: debug mode (e.g. C++ debug flags, DEBUG variable, ...)
+     - \b Release: release build (e.g. optimized C++ compiler options, NDEBUG variable, ...)
+  - \e CMAKE_INSTALL_PREFIX: a string containing the DGtal install path
+  (e.g. by default on some linux: "/usr/local/").
+
+Beside these options, user can also specify these options:
+
+- \e DGTAL_BUILD_EXAMPLES (ON/OFF): to build DGtal examples (default: OFF)
+- \e DGTAL_BUILD_TESTS (ON/OFF): to build the test suite (default: OFF)
+
+- \e DGTAL_DEV_VERBOSE (ON/OFF): define the \e DGTAL_DEV_VERBOSE macro
+ to enable both general progress messages and developer debug diagnostics
+ (default: OFF). This option applies to all build types.
+
+- \e DGTAL_DEV_NO_ADD_STBIMAGE_IMPLEMENT (ON/OFF): omit the STB image reader
+ and writer implementations to avoid duplicate definitions (default: OFF).
+ When enabled, the application must provide the STB implementations.
+
+- \e DGTAL_DEV_NO_ESCAPED_CHAR_IN_TRACE (ON/OFF): disable terminal color and
+ font escape sequences in trace output (default: OFF).
+
+- \e DGTAL_DEV_WARNING_AS_ERROR (ON/OFF): treat compiler warnings as errors
+ in Debug builds (default: OFF).
+
+- \e DGTAL_DEV_ENABLE_TARGET_INSTALL (ON/OFF): enable DGtal file installation
+ and target exports (default: ON).
+
+- \e DGTAL_DEV_REMOVE_UNINSTALL (ON/OFF): remove the DGtal uninstall target
+ (default: OFF).
+
+- \e DGTAL_DEV_COLOR_WITH_ALPHA_ARITH (ON/OFF): include the alpha channel in
+ color arithmetic operations (default: OFF).
+
+
+- \e  DGTAL_BUILD_SHARED_LIBS (ON/OFF): to build the lib as a shared library (default: OFF) but \b must be \b OFF actually on \b Windows
+
+\section cmakeDGtalDeps DGtal Optional Dependencies
+
+When building DGtal only mandatory dependencies are fetched and setup. However,
+some functionalities may require additional dependencies as specified in their
+documentation. We list here options to build DGtal accordingly:
+
+- \e DGTAL_WITH_OPENMP (ON/OFF): build DGtal with openmp (requires compiler supports)
+- \e DGTAL_WITH_CGAL (ON/OFF): links DGtal with [CGAL](http://cgal.org) library (requires manual installation)
+- \e DGTAL_WITH_ITK (ON/OFF): links DGtal with [ITK](https://itk.org/) library (requires manual installation)
+- \e DGTAL_WITH_CAIRO (ON/OFF): links DGtal with [cairo](https://www.cairographics.org/download/) library (requires manual installation))
+- \e DGTAL_WITH_HDF5 (ON/OFF): links DGtal with [HDF5](http://www.hdfgroup.org/HDF5/) library (requires manual installation)
+- \e DGTAL_WITH_POLYSCOPE_VIEWER (ON/OFF): links DGtal with [polyscope](https://polyscope.run) library (fetched automatically).
+- \e DGTAL_WITH_PONCA (ON/OFF): links DGtal with [Ponca](https://poncateam.github.io/ponca) library (fetched automatically).
+- \e DGTAL_WITH_FFTW3 (ON/OFF): links DGtal with [FFTW](https://www.fftw.org) (requires manual installation)
+- \e DGTAL_WITH_LIBIGL (ON/OFF): links DGtal with [libigl](https://libigl.github.io) (fetched automatically)
+
+*/
+
+}
